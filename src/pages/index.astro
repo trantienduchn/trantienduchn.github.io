@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+---
+
+<BaseLayout title="Duc Tran">
+  <section class="intro">
+    <h1>Engineering Notes</h1>
+    <p>
+      Design decisions, architecture trade-offs, and failure modes from building
+      distributed systems and AI agent workflows.
+    </p>
+  </section>
+
+  <h2 class="section-label">Writing</h2>
+  {
+    posts.length === 0 ? (
+      <p class="post-summary">No posts yet.</p>
+    ) : (
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li class="post-item">
+            <h3 class="post-item-title">
+              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+            </h3>
+            <div class="post-meta">
+              <time datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+            </div>
+            <p class="post-summary">{post.data.description}</p>
+            {post.data.tags.length > 0 && (
+              <div class="tag-list">
+                {post.data.tags.map((tag) => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>

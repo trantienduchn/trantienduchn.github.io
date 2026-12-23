@@ -1,0 +1,101 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = 'Engineering notes, architecture decisions, and real-world system design trade-offs by Duc Tran.',
+  type = 'website',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const pathname = Astro.url.pathname;
+const siteName = 'Duc Tran';
+const fullTitle = title === siteName ? siteName : `${title} — ${siteName}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href={canonicalURL} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteName} — Engineering Notes`}
+      href={new URL('rss.xml', Astro.site)}
+    />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="site-title" href="/">{siteName}</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/" aria-current={pathname === '/' ? 'page' : undefined}>Posts</a>
+          <a href="/about/" aria-current={pathname.startsWith('/about') ? 'page' : undefined}>About</a>
+          <a href="/rss.xml">RSS</a>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
+            Theme
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>&copy; {new Date().getFullYear()} Duc Tran</span>
+        <div class="footer-links">
+          <a href="https://github.com/trantienduchn" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="/rss.xml">RSS</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        const updateLabel = () => {
+          const isDark = document.documentElement.dataset.theme === 'dark';
+          btn.textContent = isDark ? 'Light' : 'Dark';
+        };
+        updateLabel();
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem('theme', next);
+          updateLabel();
+          window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: next } }));
+        });
+      })();
+    </script>
+  </body>
+</html>
