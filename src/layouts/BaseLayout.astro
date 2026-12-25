@@ -97,5 +97,15 @@ const fullTitle = title === siteName ? siteName : `${title} — ${siteName}`;
         });
       })();
     </script>
+    {
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "b441e7fdc9104173b1fc8baceac2cebc"}'
+        />
+      )
+    }
   </body>
 </html>
